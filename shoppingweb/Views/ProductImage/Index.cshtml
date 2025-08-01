@@ -1,0 +1,21 @@
+@model List<shoppingweb.Models.ProductImage>
+@{
+    ViewData["Title"] = "商品圖片管理";
+    var productId = ViewBag.ProductId;
+}
+<h2>商品圖片管理</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>圖片</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td><img src="@item.ImageUrl" style="max-width:200px;max-height:200px;" /></td>
+        </tr>
+    }
+    </tbody>
+</table> 

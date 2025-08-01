@@ -1,0 +1,30 @@
+@model shoppingweb.Models.Order
+@{
+    ViewData["Title"] = "訂單明細";
+}
+<h2>訂單明細</h2>
+<p>訂單日期：@Model.OrderDate.ToString("yyyy-MM-dd HH:mm")</p>
+<p>狀態：@Model.Status</p>
+<p>總金額：@Model.TotalAmount</p>
+<h4>商品明細</h4>
+<table class="table">
+    <thead>
+        <tr>
+            <th>商品名稱</th>
+            <th>單價</th>
+            <th>數量</th>
+            <th>小計</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var d in Model.OrderDetails)
+    {
+        <tr>
+            <td>@d.Product?.Name</td>
+            <td>@d.UnitPrice</td>
+            <td>@d.Quantity</td>
+            <td>@(d.UnitPrice * d.Quantity)</td>
+        </tr>
+    }
+    </tbody>
+</table> 

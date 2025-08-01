@@ -1,0 +1,26 @@
+@model List<shoppingweb.Models.UserCoupon>
+@{
+    ViewData["Title"] = "我的優惠券";
+}
+<h2>我的優惠券</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>代碼</th>
+            <th>折扣金額</th>
+            <th>到期日</th>
+            <th>狀態</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Coupon?.Code</td>
+            <td>@item.Coupon?.DiscountAmount</td>
+            <td>@item.Coupon?.ExpiryDate.ToString("yyyy-MM-dd")</td>
+            <td>@(item.IsUsed ? "已使用" : "未使用")</td>
+        </tr>
+    }
+    </tbody>
+</table> 

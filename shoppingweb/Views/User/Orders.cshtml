@@ -1,0 +1,24 @@
+@model List<shoppingweb.Models.Order>
+@{
+    ViewData["Title"] = "我的訂單";
+}
+<h2>我的訂單</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>訂單日期</th>
+            <th>金額</th>
+            <th>狀態</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@item.TotalAmount</td>
+            <td>@item.Status</td>
+        </tr>
+    }
+    </tbody>
+</table> 

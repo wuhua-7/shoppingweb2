@@ -1,0 +1,26 @@
+@model string
+@{
+    ViewData["Title"] = "修改帳號名稱";
+}
+<h2>修改帳號名稱</h2>
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <li>@error.ErrorMessage</li>
+            }
+        </ul>
+    </div>
+}
+<form asp-action="EditUserName" method="post">
+    <div class="mb-3">
+        <label for="newUserName" class="form-label">新帳號名稱</label>
+        <input type="text" name="newUserName" id="newUserName" class="form-control" value="@Model" required />
+    </div>
+    <div class="d-grid">
+        <button type="submit" class="btn btn-primary">儲存</button>
+    </div>
+</form>
+<a asp-action="Profile" class="btn btn-link mt-3">返回會員中心</a> 

@@ -1,0 +1,307 @@
+@model shoppingweb.Models.ApplicationUser
+@{
+    ViewData["Title"] = "會員中心";
+}
+<h2>會員中心</h2>
+<p>帳號：@Model.UserName <a asp-action="EditUserName" class="btn btn-sm btn-outline-primary ms-2">修改</a></p>
+<p>Email：@Model.Email</p>
+@if (!string.IsNullOrEmpty(Model.Avatar))
+{
+    <img src="@Model.Avatar?ts=@DateTime.Now.Ticks" alt="頭像" class="rounded-circle mb-3" style="width:120px;height:120px;object-fit:cover;">
+}
+else
+{
+    <img src="/images/default-avatar.png" alt="預設頭像" class="rounded-circle mb-3" style="width:120px;height:120px;object-fit:cover;">
+}
+<!-- 專業 IG/Discord 風格頭像裁剪 -->
+<style>
+.fixed-cropper-modal .modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 480px;
+  height: 480px;
+  padding: 0;
+}
+.fixed-cropper-area {
+  position: relative;
+  width: 360px;
+  height: 360px;
+  background: #f5f5f5;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.fixed-cropper-area img {
+  position: absolute;
+  left: 0; top: 0;
+  user-select: none;
+  cursor: grab;
+  will-change: transform;
+}
+#fixedCircleMask {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 240px; height: 240px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);
+  border: 4px solid #2196f3;
+  pointer-events: none;
+}
+.fixed-cropper-modal .preview-area {
+  width: 100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+.fixed-cropper-modal .avatar-preview {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #ccc;
+  margin-bottom: 10px;
+  background: #fff;
+}
+.fixed-cropper-modal .avatar-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+</style>
+<div class="modal fade fixed-cropper-modal" id="fixedCropperModal" tabindex="-1" aria-labelledby="fixedCropperModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="fixedCropperModalLabel">裁剪頭像</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="fixed-cropper-area" id="fixedCropperArea">
+          <img id="fixedCropperImage" draggable="false">
+          <div id="fixedCircleMask"></div>
+        </div>
+        <div class="preview-area">
+          <div class="avatar-preview" id="fixedAvatarPreview"></div>
+          <span class="text-muted" style="font-size:12px;">預覽</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" id="fixedCropAndUpload">裁剪並上傳</button>
+      </div>
+    </div>
+  </div>
+</div>
+<form id="fixedAvatarForm" method="post" action="/User/UploadAvatar" enctype="multipart/form-data" class="mb-3">
+    <div class="mb-2">
+        <input type="file" id="fixedAvatarInput" accept="image/*" class="form-control" required />
+        <input type="hidden" name="croppedAvatar" id="fixedCroppedAvatar" />
+    </div>
+    <button type="button" class="btn btn-outline-secondary btn-sm" id="showFixedCropperBtn">上傳新頭像</button>
+</form>
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+<script>
+// IG/Discord 風格頭像裁剪
+let dragging = false, scaling = false, startX, startY, startLeft, startTop, startScale, img = null, area = null, mask = null, preview = null, cropperModal = null;
+let imgState = { left: 0, top: 0, scale: 1, minScale: 1 };
+let imageLoaded = false, imgNatural = { width: 0, height: 0 };
+document.addEventListener('DOMContentLoaded', function() {
+    area = document.getElementById('fixedCropperArea');
+    img = document.getElementById('fixedCropperImage');
+    mask = document.getElementById('fixedCircleMask');
+    preview = document.getElementById('fixedAvatarPreview');
+    cropperModal = new bootstrap.Modal(document.getElementById('fixedCropperModal'));
+    const avatarInput = document.getElementById('fixedAvatarInput');
+    const cropAndUploadBtn = document.getElementById('fixedCropAndUpload');
+    const avatarForm = document.getElementById('fixedAvatarForm');
+    const croppedAvatar = document.getElementById('fixedCroppedAvatar');
+    const showCropperBtn = document.getElementById('showFixedCropperBtn');
+
+    avatarInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            img.src = evt.target.result;
+            imageLoaded = false;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    img.onload = function() {
+        imgNatural.width = img.naturalWidth;
+        imgNatural.height = img.naturalHeight;
+        // 初始化圖片縮放與位置，保證能覆蓋圓形遮罩
+        const maskSize = 240;
+        const areaW = area.offsetWidth, areaH = area.offsetHeight;
+        const scaleX = maskSize / imgNatural.width;
+        const scaleY = maskSize / imgNatural.height;
+        imgState.scale = Math.max(scaleX, scaleY);
+        imgState.minScale = imgState.scale;
+        imgState.left = (areaW - imgNatural.width * imgState.scale) / 2;
+        imgState.top = (areaH - imgNatural.height * imgState.scale) / 2;
+        updateImage();
+        updatePreview();
+        imageLoaded = true;
+    };
+
+    // 拖動圖片
+    img.addEventListener('mousedown', function(e) {
+        if (!imageLoaded) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        startLeft = imgState.left;
+        startTop = imgState.top;
+        img.style.cursor = 'grabbing';
+        document.body.style.userSelect = 'none';
+    });
+    document.addEventListener('mousemove', function(e) {
+        if (dragging) {
+            let dx = e.clientX - startX;
+            let dy = e.clientY - startY;
+            imgState.left = startLeft + dx;
+            imgState.top = startTop + dy;
+            limitImage();
+            updateImage();
+            updatePreview();
+        }
+    });
+    document.addEventListener('mouseup', function() {
+        dragging = false;
+        img.style.cursor = 'grab';
+        document.body.style.userSelect = '';
+    });
+    // 滾輪縮放圖片
+    area.addEventListener('wheel', function(e) {
+        if (!imageLoaded) return;
+        e.preventDefault();
+        let delta = e.deltaY < 0 ? 1.05 : 0.95;
+        let newScale = imgState.scale * delta;
+        // 最小縮放必須覆蓋圓形遮罩
+        if (newScale < imgState.minScale) newScale = imgState.minScale;
+        // 以滑鼠為中心縮放
+        const rect = area.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+        const imgX = (mouseX - imgState.left) / imgState.scale;
+        const imgY = (mouseY - imgState.top) / imgState.scale;
+        imgState.left = mouseX - imgX * newScale;
+        imgState.top = mouseY - imgY * newScale;
+        imgState.scale = newScale;
+        limitImage();
+        updateImage();
+        updatePreview();
+    });
+    // 顯示裁剪 modal
+    showCropperBtn.addEventListener('click', function() {
+        if (!imageLoaded) {
+            alert('請先選擇圖片！');
+            return;
+        }
+        cropperModal.show();
+    });
+    // 裁剪並上傳
+    cropAndUploadBtn.addEventListener('click', function() {
+        if (!imageLoaded) return;
+        const maskSize = 240;
+        const areaW = area.offsetWidth, areaH = area.offsetHeight;
+        const maskLeft = (areaW - maskSize) / 2;
+        const maskTop = (areaH - maskSize) / 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = maskSize;
+        canvas.height = maskSize;
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(maskSize/2, maskSize/2, maskSize/2, 0, 2 * Math.PI);
+        ctx.closePath();
+        ctx.clip();
+        // 計算圖片在 canvas 上的偏移
+        const sx = (maskLeft - imgState.left) / imgState.scale;
+        const sy = (maskTop - imgState.top) / imgState.scale;
+        ctx.drawImage(
+            img,
+            sx, sy,
+            maskSize / imgState.scale, maskSize / imgState.scale,
+            0, 0,
+            maskSize, maskSize
+        );
+        ctx.restore();
+        canvas.toBlob(function(blob) {
+            const reader = new FileReader();
+            reader.onloadend = function() {
+                croppedAvatar.value = reader.result;
+                cropperModal.hide();
+                avatarForm.submit();
+                setTimeout(() => location.reload(), 1000);
+            };
+            reader.readAsDataURL(blob);
+        }, 'image/png');
+    });
+    // 預覽
+    function updatePreview() {
+        if (!imageLoaded) return;
+        const maskSize = 240;
+        const areaW = area.offsetWidth, areaH = area.offsetHeight;
+        const maskLeft = (areaW - maskSize) / 2;
+        const maskTop = (areaH - maskSize) / 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = 120;
+        canvas.height = 120;
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(60, 60, 60, 0, 2 * Math.PI);
+        ctx.closePath();
+        ctx.clip();
+        // 計算圖片在 canvas 上的偏移
+        const sx = (maskLeft - imgState.left) / imgState.scale;
+        const sy = (maskTop - imgState.top) / imgState.scale;
+        ctx.drawImage(
+            img,
+            sx, sy,
+            maskSize / imgState.scale, maskSize / imgState.scale,
+            0, 0,
+            120, 120
+        );
+        ctx.restore();
+        preview.innerHTML = '';
+        preview.appendChild(canvas);
+    }
+    // 更新圖片位置與縮放
+    function updateImage() {
+        img.style.left = imgState.left + 'px';
+        img.style.top = imgState.top + 'px';
+        img.style.width = (imgNatural.width * imgState.scale) + 'px';
+        img.style.height = (imgNatural.height * imgState.scale) + 'px';
+    }
+    // 限制圖片不能移出圓形遮罩
+    function limitImage() {
+        const maskSize = 240;
+        const areaW = area.offsetWidth, areaH = area.offsetHeight;
+        const maskLeft = (areaW - maskSize) / 2;
+        const maskTop = (areaH - maskSize) / 2;
+        // 左上角不能超出
+        if (imgState.left > maskLeft) imgState.left = maskLeft;
+        if (imgState.top > maskTop) imgState.top = maskTop;
+        // 右下角不能超出
+        const imgW = imgNatural.width * imgState.scale;
+        const imgH = imgNatural.height * imgState.scale;
+        if (imgState.left + imgW < maskLeft + maskSize) imgState.left = maskLeft + maskSize - imgW;
+        if (imgState.top + imgH < maskTop + maskSize) imgState.top = maskTop + maskSize - imgH;
+    }
+});
+</script>
+<!-- 可擴充更多會員資料 --> 

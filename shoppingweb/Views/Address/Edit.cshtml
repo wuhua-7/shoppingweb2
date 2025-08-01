@@ -1,0 +1,29 @@
+@model shoppingweb.Models.Address
+@{
+    ViewData["Title"] = "編輯地址";
+}
+<h2>編輯地址</h2>
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Recipient" class="form-label"></label>
+        <input asp-for="Recipient" class="form-control" />
+        <span asp-validation-for="Recipient" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="FullAddress" class="form-label"></label>
+        <input asp-for="FullAddress" class="form-control" />
+        <span asp-validation-for="FullAddress" class="text-danger"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="IsDefault" class="form-check-input" />
+        <label asp-for="IsDefault" class="form-check-label">設為預設</label>
+    </div>
+    <button type="submit" class="btn btn-success">儲存</button>
+    <a asp-action="Index" class="btn btn-secondary">返回</a>
+</form> 

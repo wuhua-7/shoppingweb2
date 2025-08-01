@@ -1,0 +1,15 @@
+@model shoppingweb.Models.Product
+@{
+    ViewData["Title"] = "商品詳細";
+}
+<h2>@Model.Name</h2>
+<p>分類：@Model.Category?.Name</p>
+<p>價格：@Model.Price</p>
+<p>@Model.Description</p>
+<form asp-controller="Cart" asp-action="Add" method="post">
+    <input type="hidden" name="productId" value="@Model.Id" />
+    <input type="hidden" name="productName" value="@Model.Name" />
+    <input type="hidden" name="unitPrice" value="@Model.Price" />
+    <input type="number" name="quantity" value="1" min="1" style="width:60px;" />
+    <button type="submit" class="btn btn-success">加入購物車</button>
+</form> 

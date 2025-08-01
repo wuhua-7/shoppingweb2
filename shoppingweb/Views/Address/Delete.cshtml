@@ -1,0 +1,18 @@
+@model shoppingweb.Models.Address
+@{
+    ViewData["Title"] = "刪除地址";
+}
+<h2>刪除地址</h2>
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Recipient" class="form-label"></label>
+        <input asp-for="Recipient" class="form-control" readonly />
+    </div>
+    <div class="mb-3">
+        <label asp-for="FullAddress" class="form-label"></label>
+        <input asp-for="FullAddress" class="form-control" readonly />
+    </div>
+    <button type="submit" class="btn btn-danger">確認刪除</button>
+    <a asp-action="Index" class="btn btn-secondary">取消</a>
+</form> 

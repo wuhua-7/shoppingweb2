@@ -1,0 +1,15 @@
+@model shoppingweb.Models.Category
+@{
+    ViewData["Title"] = "編輯分類";
+}
+<h2>編輯分類</h2>
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-success">儲存</button>
+    <a asp-action="Index" class="btn btn-secondary">返回</a>
+</form> 

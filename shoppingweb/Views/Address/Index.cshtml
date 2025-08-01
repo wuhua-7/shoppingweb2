@@ -1,0 +1,32 @@
+@model List<shoppingweb.Models.Address>
+@{
+    ViewData["Title"] = "地址管理";
+}
+<h2>地址管理</h2>
+<a asp-action="Create" class="btn btn-primary mb-2">新增地址</a>
+<table class="table">
+    <thead>
+        <tr>
+            <th>收件人</th>
+            <th>電話</th>
+            <th>地址</th>
+            <th>預設</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Recipient</td>
+            <td>@item.Phone</td>
+            <td>@item.FullAddress</td>
+            <td>@(item.IsDefault ? "是" : "否")</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">編輯</a>
+                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">刪除</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table> 

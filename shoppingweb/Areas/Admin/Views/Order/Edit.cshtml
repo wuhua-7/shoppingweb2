@@ -1,0 +1,19 @@
+@model shoppingweb.Models.Order
+@{
+    ViewData["Title"] = "修改訂單狀態";
+}
+<h2>修改訂單狀態</h2>
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="form-group">
+        <label>狀態</label>
+        <select name="status" class="form-control">
+            <option value="待付款" selected="@(Model.Status=="待付款")">待付款</option>
+            <option value="已付款" selected="@(Model.Status=="已付款")">已付款</option>
+            <option value="已出貨" selected="@(Model.Status=="已出貨")">已出貨</option>
+            <option value="已完成" selected="@(Model.Status=="已完成")">已完成</option>
+            <option value="已取消" selected="@(Model.Status=="已取消")">已取消</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">儲存</button>
+</form> 

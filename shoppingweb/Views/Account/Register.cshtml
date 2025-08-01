@@ -1,0 +1,78 @@
+@{
+    ViewData["Title"] = "會員註冊";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">會員註冊</h3>
+                </div>
+                <div class="card-body">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                    
+                    <form asp-action="Register" method="post">
+                        <div class="mb-3">
+                            <label for="userName" class="form-label">帳號名稱</label>
+                            <input type="text" name="userName" id="userName" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" name="email" id="email" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">密碼</label>
+                            <input type="password" name="password" id="password" class="form-control" required minlength="6" />
+                            <div class="form-text">密碼至少需有6個字元</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">確認密碼</label>
+                            <input type="password" name="confirmPassword" id="confirmPassword" class="form-control" required />
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">註冊</button>
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-3">
+                        <p>已有帳號？ <a asp-action="Login">立即登入</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelector('form').addEventListener('submit', function(e) {
+    const userName = document.getElementById('userName').value;
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    if (!userName) {
+        e.preventDefault();
+        alert('請輸入帳號名稱！');
+        return false;
+    }
+    if (password !== confirmPassword) {
+        e.preventDefault();
+        alert('密碼與確認密碼不符！');
+        return false;
+    }
+    if (password.length < 6) {
+        e.preventDefault();
+        alert('密碼至少需有6個字元！');
+        return false;
+    }
+});
+</script> 

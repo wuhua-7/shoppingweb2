@@ -1,0 +1,24 @@
+@model List<shoppingweb.Models.Product>
+@{
+    ViewData["Title"] = "商品管理";
+}
+<h2>商品管理</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>名稱</th>
+            <th>分類</th>
+            <th>價格</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Name</td>
+            <td>@item.Category?.Name</td>
+            <td>@item.Price</td>
+        </tr>
+    }
+    </tbody>
+</table> 

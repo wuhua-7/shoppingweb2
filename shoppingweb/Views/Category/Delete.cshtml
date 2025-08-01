@@ -1,0 +1,14 @@
+@model shoppingweb.Models.Category
+@{
+    ViewData["Title"] = "刪除分類";
+}
+<h2>刪除分類</h2>
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" readonly />
+    </div>
+    <button type="submit" class="btn btn-danger">確認刪除</button>
+    <a asp-action="Index" class="btn btn-secondary">取消</a>
+</form> 

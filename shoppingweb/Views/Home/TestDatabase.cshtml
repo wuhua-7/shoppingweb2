@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "資料庫測試";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3>資料庫連線測試</h3>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Success)
+                    {
+                        <div class="alert alert-success">
+                            <h4 class="alert-heading">成功！</h4>
+                            <p>@ViewBag.Message</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-danger">
+                            <h4 class="alert-heading">錯誤！</h4>
+                            <p>@ViewBag.Message</p>
+                        </div>
+                    }
+                    
+                    <div class="mt-3">
+                        <a href="/" class="btn btn-primary">返回首頁</a>
+                        <a href="/Account/Register" class="btn btn-success">測試註冊</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

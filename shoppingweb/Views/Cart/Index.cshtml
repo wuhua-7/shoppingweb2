@@ -1,0 +1,49 @@
+@model List<shoppingweb.Models.CartItem>
+@{
+    ViewData["Title"] = "購物車";
+}
+<h2>購物車</h2>
+@if (!Model.Any())
+{
+    <p>購物車是空的。</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>商品名稱</th>
+                <th>單價</th>
+                <th>數量</th>
+                <th>小計</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ProductName</td>
+                <td>@item.UnitPrice</td>
+                <td>
+                    <form asp-action="Update" method="post" style="display:inline">
+                        <input type="hidden" name="productId" value="@item.ProductId" />
+                        <input type="number" name="quantity" value="@item.Quantity" min="1" style="width:60px;" />
+                        <button type="submit" class="btn btn-sm btn-primary">更新</button>
+                    </form>
+                </td>
+                <td>@item.Subtotal</td>
+                <td>
+                    <form asp-action="Remove" method="post" style="display:inline">
+                        <input type="hidden" name="productId" value="@item.ProductId" />
+                        <button type="submit" class="btn btn-sm btn-danger">移除</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <div class="text-end">
+        <a asp-action="Checkout" class="btn btn-success">前往結帳</a>
+    </div>
+} 

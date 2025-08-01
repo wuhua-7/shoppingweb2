@@ -1,0 +1,20 @@
+@model IEnumerable<shoppingweb.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "會員管理";
+}
+<h2>會員管理</h2>
+<table class="table">
+    <tr>
+        <th>帳號</th>
+        <th>Email</th>
+        <th>點數</th>
+    </tr>
+@foreach (var item in Model)
+{
+    <tr>
+        <td>@item.UserName</td>
+        <td>@item.Email</td>
+        <td>@item.Points</td>
+    </tr>
+}
+</table> 

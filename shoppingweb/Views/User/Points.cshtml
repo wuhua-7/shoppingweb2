@@ -1,0 +1,24 @@
+@model List<shoppingweb.Models.PointTransaction>
+@{
+    ViewData["Title"] = "我的點數";
+}
+<h2>我的點數紀錄</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>日期</th>
+            <th>點數</th>
+            <th>說明</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.TransactionDate.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@item.Points</td>
+            <td>@item.Description</td>
+        </tr>
+    }
+    </tbody>
+</table> 

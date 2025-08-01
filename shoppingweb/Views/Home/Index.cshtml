@@ -1,0 +1,55 @@
+﻿@{
+    ViewData["Title"] = "首頁";
+}
+
+@using Microsoft.AspNetCore.Identity
+@using shoppingweb.Models
+@inject UserManager<ApplicationUser> UserManager
+
+<div class="jumbotron text-center">
+    <h1 class="display-4">歡迎來到購物網站</h1>
+    <p class="lead">享受購物的樂趣，發現更多好商品！</p>
+    <hr class="my-4">
+    @if (!(User?.Identity?.IsAuthenticated ?? false))
+    {
+        <p>立即加入我們，開始您的購物之旅！</p>
+        <a class="btn btn-primary btn-lg" href="/Account/Register" role="button">立即註冊</a>
+        <a class="btn btn-outline-primary btn-lg" href="/Account/Login" role="button">會員登入</a>
+    }
+    else
+    {
+        var userName = UserManager.GetUserName(User);
+        <p>歡迎回來，@(userName ?? "會員")！</p>
+        <a class="btn btn-primary btn-lg" href="/Product" role="button">瀏覽商品</a>
+    }
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">豐富商品</h5>
+                <p class="card-text">多樣化的商品選擇，滿足您的各種需求。</p>
+                <a href="/Product" class="btn btn-primary">瀏覽商品</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">會員福利</h5>
+                <p class="card-text">註冊會員即可享受點數回饋和專屬優惠。</p>
+                <a href="/Point" class="btn btn-primary">查看點數</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">安全購物</h5>
+                <p class="card-text">安全的購物環境，保護您的個人資訊。</p>
+                <a href="/Order" class="btn btn-primary">查看訂單</a>
+            </div>
+        </div>
+    </div>
+</div>

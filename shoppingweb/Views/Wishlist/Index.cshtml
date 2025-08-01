@@ -1,0 +1,28 @@
+@model List<shoppingweb.Models.Wishlist>
+@{
+    ViewData["Title"] = "我的收藏";
+}
+<h2>我的收藏</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>商品名稱</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Product?.Name</td>
+            <td>
+                <form asp-action="Remove" method="post">
+                    <input type="hidden" name="productId" value="@item.ProductId" />
+                    <button type="submit" class="btn btn-danger btn-sm">移除</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table> 
+ 
